@@ -250,14 +250,13 @@ export function DeckPage({ deck }: { deck: Deck }) {
           </div>
           <PasteCards deckId={deck.id} />
           <ul className="chips">
-            {!wanted && (
-              <li className="adder">
-                <CardForm tint={tint(deck, deck.cards.length)} onSave={(text) => library.addCards(deck.id, [newCard(text)])}>
-                  <button className="primary">Add card</button>
-                  <p className="hint">More than one right answer? Separate them with a bar: USA | United States</p>
-                </CardForm>
-              </li>
-            )}
+            {/* Hidden, not removed, so searching doesn't lose a half-written card. */}
+            <li className="adder" hidden={!!wanted}>
+              <CardForm tint={tint(deck, deck.cards.length)} onSave={(text) => library.addCards(deck.id, [newCard(text)])}>
+                <button className="primary">Add card</button>
+                <p className="hint">More than one right answer? Separate them with a bar: USA | United States</p>
+              </CardForm>
+            </li>
             {shown.map(({ card, index }) => (
               <CardChip key={card.id} card={card} deck={deck} index={index} movable={!wanted && deck.cards.length > 1} />
             ))}

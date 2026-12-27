@@ -194,7 +194,7 @@ export function Practice({ deck, onRestart }: { deck: Deck; onRestart: () => voi
                 {phase !== "asking" && (
                   <>
                     <div className="top"><p className={`question ${sizeOf(solution)}`}>{solution}</p></div>
-                    <p className="label">Did you have it?</p>
+                    <p className="label asked">{card.question}</p>
                     <span className="stamp yes" aria-hidden="true"><Icon name="right" />I had it</span>
                     <span className="stamp no" aria-hidden="true"><Icon name="again" />Coming back</span>
                   </>

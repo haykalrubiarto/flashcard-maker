@@ -215,13 +215,14 @@ textarea.deck-name:hover, textarea.deck-name:focus-visible { box-shadow: inset 0
 .bar button { flex: none; }
 /* The fan turns past the edges; it should never make the page scroll. */
 #root { overflow-x: clip; }
-.page:has(.practice) { overflow-y: clip; }
+/* The minimum stops at 952px so cards don't stretch on tall screens. Long cards still grow past it. */
+.page:has(.practice) { overflow-y: clip; min-height: min(100dvh, 952px); }
 main:has(.practice) { padding-bottom: 24px; }
 .practice { flex: 1; display: flex; flex-direction: column; }
 .progress p { display: flex; flex-wrap: wrap; gap: 2px 22px; margin-top: 10px; color: var(--soft); }
 .progress b { color: var(--ink); }
 .progress .run { margin-left: auto; font-weight: 650; color: var(--ink); }
-.practice .stage { --wide: 520px; flex: 1; min-height: 400px; max-height: 640px; margin-block: 44px 28px; }
+.practice .stage { --wide: 520px; flex: 1; min-height: 400px; margin-block: 44px 28px; }
 .live { position: relative; display: grid; container-type: inline-size; animation: deal 0.4s var(--out); }
 .live > .chip { grid-area: 1 / 1; font-size: 1.05rem; }
 .live .top { padding: clamp(20px, 7cqi, 40px); }
@@ -245,6 +246,7 @@ main:has(.practice) { padding-bottom: 24px; }
 .tap { display: flex; align-items: center; gap: 10px; font-weight: 650; }
 
 /* Flipping and throwing */
+.asked { white-space: pre-wrap; }
 .flips { perspective: 1400px; cursor: pointer; user-select: none; -webkit-user-select: none; }
 .flips > .chip { backface-visibility: hidden; -webkit-backface-visibility: hidden; transition: transform 0.5s var(--out); }
 .flips > .back-face, .flips.flipped > .chip { transform: rotateY(180deg); }
