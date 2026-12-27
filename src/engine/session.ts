@@ -33,6 +33,12 @@ export class PracticeSession {
     return { right, comingBack, notAsked: this.cards.length - right - comingBack };
   }
 
+  /** Where a card stands in this run. */
+  standing(card: Card): "right" | "again" | "new" {
+    if (this.done.has(card.id)) return "right";
+    return this.misses.get(card.id) ? "again" : "new";
+  }
+
   /** Moves to the next card. Only valid while the run is unfinished. */
   advance(): Card {
     this.last = null;

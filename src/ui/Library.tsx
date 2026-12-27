@@ -1,8 +1,8 @@
-import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { useRef, useState, type ChangeEvent, type CSSProperties, type FormEvent } from "react";
 import { makeDeck, readFile, writeLibrary } from "../engine/transfer";
 import type { Deck } from "../engine/types";
 import { library } from "../store";
-import { go, notify, Page, plural, saveFile } from "./common";
+import { countStandings, go, Icon, notify, Page, plural, saveFile, showAnswer, standing, Strip, tint } from "./common";
 
 const SAMPLE = [
   ["What's the powerhouse of the cell?", "Mitochondria"],
@@ -59,66 +59,91 @@ function OpenFile() {
   );
 }
 
+/** The sample deck as a fan. Tap to flip the front card, tap again for the next one. */
+function TryFan() {
+  const [step, setStep] = useState(0);
+  const at = Math.floor(step / 2) % SAMPLE.length;
+  const flipped = step % 2 === 1;
+  const card = SAMPLE[at]!;
+  return (
+    <div className="stage try">
+      {[-3, 3, -2, 2, -1, 1].map((turn) => (
+        <i key={turn} className={`chip ghost t${(at + turn + 7) % 7}`} style={{ "--turn": turn } as CSSProperties} />
+      ))}
+      <button type="button" key={at} className={`live flips${flipped ? " flipped" : ""}`} onClick={() => setStep(step + 1)}>
+        <span className={`chip t${at % 7}`} aria-hidden={flipped}>
+          <span className="top"><span className="question">{card.question}</span></span>
+          <span className="label tap"><Icon name="flip" />Flip the card</span>
+        </span>
+        <span className={`chip back-face t${at % 7}`}>
+          {flipped && (
+            <>
+              <span className="top"><span className="question">{showAnswer(card.answer)}</span></span>
+              <span className="label tap"><Icon name="later" />Next card</span>
+            </>
+          )}
+        </span>
+      </button>
+    </div>
+  );
+}
+
 function Welcome() {
   return (
-    <Page
-      title="Flashcard Maker"
-      band={
-        <div className="welcome">
-          <div>
-            <p className="brand">Flashcard Maker</p>
-            <h1>The cards you get wrong come back</h1>
-            <p>Make a deck and practice it. You're asked every card, and any you get wrong come back at random until you get them right.</p>
-            <NewDeck />
-            <div className="row">
-              <button type="button" onClick={() => openDeck(makeDeck("Sample deck", SAMPLE))}>Try the sample deck</button>
-              <OpenFile />
-            </div>
-            <p className="small">No account needed. Decks are saved in this browser.</p>
+    <Page title="Flashcard Maker">
+      <div className="welcome">
+        <div>
+          <h1>The cards you get wrong come back</h1>
+          <p>Make a deck and practice it. You're asked every card, and any you get wrong come back at random until you get them right.</p>
+          <NewDeck />
+          <div className="row">
+            <button type="button" onClick={() => openDeck(makeDeck("Sample deck", SAMPLE))}>Try the sample deck</button>
+            <OpenFile />
           </div>
-          <div className="stack" aria-hidden="true">
-            <div className="index-card" />
-            <div className="index-card" />
-            <div className="index-card">
-              <p className="card-head">Question</p>
-              <p className="question">What's the powerhouse of the cell?</p>
-              <p className="given">Mitochondria</p>
-            </div>
-          </div>
+          <p className="hint">No account needed. Decks are saved in this browser.</p>
         </div>
-      }
-    />
+        <TryFan />
+      </div>
+    </Page>
+  );
+}
+
+function DeckTile({ deck }: { deck: Deck }) {
+  const cards = deck.cards.map((card, index) => ({ id: card.id, tint: tint(deck, index), standing: standing(card) }));
+  const count = countStandings(cards.map((card) => card.standing));
+  return (
+    <li className="deck">
+      {deck.cards.length > 2 && <i className={`chip ghost ${tint(deck, 2)}`} />}
+      {deck.cards.length > 1 && <i className={`chip ghost ${tint(deck, 1)}`} />}
+      <div className={`chip ${tint(deck)}`}>
+        <div className="top"><h2><a href={`#/deck/${deck.id}`}>{deck.name}</a></h2></div>
+        <div className="label">
+          <p>
+            {plural(deck.cards.length, "card")}
+            {count.again > 0 ? `, ${count.again} to practice` : count.right > 0 && `, ${count.right} known`}
+          </p>
+          <Strip cards={cards} />
+          {deck.cards.length > 0
+            ? <a className="button primary" href={`#/practice/${deck.id}`} aria-label={`Practice ${deck.name}`}>Practice</a>
+            : <a className="button" href={`#/deck/${deck.id}`} aria-label={`Add cards to ${deck.name}`}>Add cards</a>}
+        </div>
+      </div>
+    </li>
   );
 }
 
 export function Library({ decks }: { decks: Deck[] }) {
   if (decks.length === 0) return <Welcome />;
   return (
-    <Page
-      title="Flashcard Maker"
-      band={
-        <div className="library-head">
-          <h1>Your decks</h1>
-          <NewDeck />
-        </div>
-      }
-    >
+    <Page title="Flashcard Maker">
+      <div className="library-head">
+        <h1>Your decks</h1>
+        <NewDeck />
+      </div>
       <ul className="decks">
-        {decks.map((deck) => {
-          const raised = deck.cards.filter((card) => card.level > 0).length;
-          return (
-            <li key={deck.id} className="index-card">
-              <p className="card-head">{plural(deck.cards.length, "card")}</p>
-              <h2><a href={`#/deck/${deck.id}`}>{deck.name}</a></h2>
-              <p className="deck-foot">
-                {raised > 0 && <mark>{raised} to practice</mark>}
-                {deck.cards.length > 0 && <a className="button primary" href={`#/practice/${deck.id}`} aria-label={`Practice ${deck.name}`}>Practice</a>}
-              </p>
-            </li>
-          );
-        })}
+        {decks.map((deck) => <DeckTile key={deck.id} deck={deck} />)}
       </ul>
-      <footer className="page-foot">
+      <footer className="foot">
         <p>Decks are saved in this browser only. Back them up to move them or keep them safe.</p>
         <div className="row">
           <button type="button" onClick={() => saveFile("Flashcard backup", writeLibrary(decks, 2))}>Back up all decks</button>

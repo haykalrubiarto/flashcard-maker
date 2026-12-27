@@ -1,8 +1,9 @@
-import { useRef, useState, type FormEvent } from "react";
+import { useState } from "react";
 import { encodeShared, readPastedCards, writeDeckFile } from "../engine/transfer";
 import { newCard, type Card, type Deck } from "../engine/types";
 import { library } from "../store";
-import { ChanceBars, go, notify, Page, plural, saveFile, showAnswer } from "./common";
+import { CardForm } from "./CardForm";
+import { BackLink, ChanceBars, countStandings, go, Icon, notify, Page, plural, saveFile, showAnswer, standing, tint } from "./common";
 import { useAnswerStyle } from "./settings";
 
 const LONG_LINK = 8000;
@@ -10,20 +11,25 @@ const LONG_LINK = 8000;
 function DeckName({ deck }: { deck: Deck }) {
   const [name, setName] = useState(deck.name);
   const save = () => {
-    const next = name.trim();
+    const next = name.replace(/\s+/g, " ").trim();
     if (!next) setName(deck.name);
     else if (next !== deck.name) library.renameDeck(deck.id, next);
   };
   return (
     <h1>
-      <input
+      <textarea
         className="deck-name"
+        rows={2}
         aria-label="Deck name"
         value={name}
         maxLength={120}
         onChange={(e) => setName(e.target.value)}
         onBlur={save}
-        onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+        onKeyDown={(e) => {
+          if (e.key !== "Enter") return;
+          e.preventDefault();
+          e.currentTarget.blur();
+        }}
       />
     </h1>
   );
@@ -33,7 +39,7 @@ function StartPractice({ deck }: { deck: Deck }) {
   const [chosen, choose] = useAnswerStyle();
   return (
     <form
-      className="start"
+      className="start label"
       onSubmit={(event) => {
         event.preventDefault();
         go(`/practice/${deck.id}`);
@@ -41,42 +47,16 @@ function StartPractice({ deck }: { deck: Deck }) {
     >
       <fieldset className="choice">
         <legend>How to answer</legend>
-        {(["type", "flip"] as const).map((style) => (
-          <label key={style}>
-            <input type="radio" name="style" checked={chosen === style} onChange={() => choose(style)} />
-            <span>{style === "type" ? "Type it" : "Flip the card"}</span>
-          </label>
-        ))}
+        <div>
+          {(["type", "flip"] as const).map((style) => (
+            <label key={style}>
+              <input type="radio" name="style" checked={chosen === style} onChange={() => choose(style)} />
+              <span>{style === "type" ? "Type it" : "Flip the card"}</span>
+            </label>
+          ))}
+        </div>
       </fieldset>
-      <button className="primary big">Practice</button>
-    </form>
-  );
-}
-
-function AddCard({ deckId }: { deckId: string }) {
-  const [question, setQuestion] = useState("");
-  const [answer, setAnswer] = useState("");
-  const first = useRef<HTMLInputElement>(null);
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    if (!question.trim() || !answer.trim()) return;
-    library.addCards(deckId, [newCard({ question: question.trim(), answer: answer.trim() })]);
-    setQuestion("");
-    setAnswer("");
-    first.current!.focus();
-  };
-  return (
-    <form className="add-card" onSubmit={submit}>
-      <label>
-        Question
-        <input ref={first} id="new-question" value={question} onChange={(e) => setQuestion(e.target.value)} required autoComplete="off" />
-      </label>
-      <label>
-        Answer
-        <input id="new-answer" value={answer} onChange={(e) => setAnswer(e.target.value)} required autoComplete="off" aria-describedby="answer-hint" />
-      </label>
-      <button className="primary">Add card</button>
-      <p id="answer-hint" className="small">More than one right answer? Separate them with a bar: USA | United States</p>
+      <button className="primary">Practice</button>
     </form>
   );
 }
@@ -94,6 +74,7 @@ function PasteCards({ deckId }: { deckId: string }) {
       <div className="row">
         <button
           type="button"
+          className="primary"
           disabled={cards.length === 0}
           onClick={() => {
             library.addCards(deckId, cards.map((card) => newCard(card)));
@@ -109,37 +90,38 @@ function PasteCards({ deckId }: { deckId: string }) {
   );
 }
 
-function CardRow({ card, deckId, index, count, movable }: { card: Card; deckId: string; index: number; count: number; movable: boolean }) {
+const STANDING = { right: "Known", again: "Needs practice", new: "Not practiced" };
+
+function CardChip({ card, deck, index, movable }: { card: Card; deck: Deck; index: number; movable: boolean }) {
   const [editing, setEditing] = useState(false);
   const [dropping, setDropping] = useState(false);
+  const colour = tint(deck, index);
 
   if (editing) {
-    const save = (event: FormEvent<HTMLFormElement>) => {
-      event.preventDefault();
-      const data = new FormData(event.currentTarget);
-      const question = String(data.get("question")).trim();
-      const answer = String(data.get("answer")).trim();
-      if (!question || !answer) return;
-      library.editCard(deckId, card.id, question, answer);
-      setEditing(false);
-    };
     return (
       <li>
-        <form className="edit-card" onSubmit={save} onKeyDown={(e) => e.key === "Escape" && setEditing(false)}>
-          <label>Question<input name="question" defaultValue={card.question} required autoFocus autoComplete="off" /></label>
-          <label>Answer<input name="answer" defaultValue={card.answer} required autoComplete="off" /></label>
+        <CardForm
+          tint={colour}
+          start={card}
+          onCancel={() => setEditing(false)}
+          onSave={({ question, answer }) => {
+            library.editCard(deck.id, card.id, question, answer);
+            setEditing(false);
+          }}
+        >
           <div className="row">
             <button className="primary">Save</button>
             <button type="button" onClick={() => setEditing(false)}>Cancel</button>
           </div>
-        </form>
+        </CardForm>
       </li>
     );
   }
 
+  const now = standing(card);
   return (
     <li
-      className={dropping ? "card-row dropping" : "card-row"}
+      className={`chip ${colour}${dropping ? " dropping" : ""}`}
       onDragOver={(e) => {
         if (!movable || !e.dataTransfer.types.includes("application/x-card")) return;
         e.preventDefault();
@@ -151,44 +133,37 @@ function CardRow({ card, deckId, index, count, movable }: { card: Card; deckId: 
         const from = e.dataTransfer.getData("application/x-card");
         if (!movable || from === "") return;
         e.preventDefault();
-        library.moveCard(deckId, Number(from), index);
+        library.moveCard(deck.id, Number(from), index);
       }}
     >
-      {movable && (
-        <span
-          className="handle"
-          draggable
-          aria-hidden="true"
-          title="Drag to move"
-          onDragStart={(e) => {
-            e.dataTransfer.setData("application/x-card", String(index));
-            e.dataTransfer.effectAllowed = "move";
-          }}
-        >
-          <svg viewBox="0 0 10 16"><path d="M2 2h.01M8 2h.01M2 8h.01M8 8h.01M2 14h.01M8 14h.01" /></svg>
-        </span>
-      )}
-      <div className="card-text">
-        <p>{card.question}</p>
-        <p className="answer">{showAnswer(card.answer)}</p>
+      <div
+        className="top"
+        draggable={movable}
+        title={movable ? "Drag to move" : undefined}
+        onDragStart={(e) => {
+          e.dataTransfer.setData("application/x-card", String(index));
+          e.dataTransfer.effectAllowed = "move";
+        }}
+      >
+        <p className="question">{card.question}</p>
       </div>
-      <p className="standing">
-        {card.level > 0 && <mark>Needs practice</mark>}
-        <span>{card.seen > 0 ? `${card.correct} of ${card.seen} right` : "Not practiced"}</span>
-      </p>
-      <div className="card-actions">
-        {movable && (
-          <>
-            <button type="button" className="icon" disabled={index === 0} onClick={() => library.moveCard(deckId, index, index - 1)} aria-label={`Move up: ${card.question}`}>
-              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 10l5-5 5 5" /></svg>
-            </button>
-            <button type="button" className="icon" disabled={index === count - 1} onClick={() => library.moveCard(deckId, index, index + 1)} aria-label={`Move down: ${card.question}`}>
-              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" /></svg>
-            </button>
-          </>
-        )}
-        <button type="button" onClick={() => setEditing(true)} aria-label={`Edit: ${card.question}`}>Edit</button>
-        <button type="button" onClick={() => notify("Card deleted.", library.removeCard(deckId, card.id))} aria-label={`Delete: ${card.question}`}>Delete</button>
+      <div className="label">
+        <p className="answer">{showAnswer(card.answer)}</p>
+        <p className={`standing ${now}`}>
+          {now !== "new" && <Icon name={now} />}
+          {STANDING[now]}
+          {card.seen > 0 && <span>{card.correct} of {card.seen} right</span>}
+        </p>
+        <div className="tools">
+          <button type="button" onClick={() => setEditing(true)} aria-label={`Edit: ${card.question}`} title="Edit"><Icon name="edit" /></button>
+          {movable && (
+            <>
+              <button type="button" disabled={index === 0} onClick={() => library.moveCard(deck.id, index, index - 1)} aria-label={`Move earlier: ${card.question}`} title="Move earlier"><Icon name="earlier" /></button>
+              <button type="button" disabled={index === deck.cards.length - 1} onClick={() => library.moveCard(deck.id, index, index + 1)} aria-label={`Move later: ${card.question}`} title="Move later"><Icon name="later" /></button>
+            </>
+          )}
+          <button type="button" onClick={() => notify("Card deleted.", library.removeCard(deck.id, card.id))} aria-label={`Delete: ${card.question}`} title="Delete"><Icon name="delete" /></button>
+        </div>
       </div>
     </li>
   );
@@ -211,7 +186,7 @@ function DeckActions({ deck }: { deck: Deck }) {
     }
   };
   return (
-    <footer className="page-foot">
+    <footer className="foot">
       <div className="row">
         {deck.cards.length > 0 && (
           <>
@@ -249,40 +224,48 @@ export function DeckPage({ deck }: { deck: Deck }) {
   const shown = deck.cards
     .map((card, index) => ({ card, index }))
     .filter(({ card }) => !wanted || `${card.question}\n${card.answer}`.toLowerCase().includes(wanted));
+  const count = countStandings(deck.cards.map(standing));
   return (
-    <Page
-      title={deck.name}
-      band={
-        <>
-          <a className="back" href="#/">All decks</a>
-          <DeckName key={deck.name} deck={deck} />
-          {deck.cards.length > 0 && <StartPractice deck={deck} />}
-          {deck.cards.some((card) => card.seen > 0) && <ChanceBars cards={deck.cards} />}
-        </>
-      }
-    >
-      <section>
-        <h2>Add a card</h2>
-        <AddCard deckId={deck.id} />
-        <PasteCards deckId={deck.id} />
-      </section>
-      {deck.cards.length > 0 && (
-        <section>
+    <Page title={deck.name} back={<BackLink to="/">All decks</BackLink>}>
+      <div className="split">
+        <aside>
+          <div className={`chip cover ${tint(deck)}`}>
+            <div className="top"><DeckName key={deck.name} deck={deck} /></div>
+            {deck.cards.length > 0 ? <StartPractice deck={deck} /> : <p className="label">Add a card and you can start practicing.</p>}
+          </div>
+          {deck.cards.some((card) => card.seen > 0) && (
+            <section className="known">
+              <h2>{count.right} of {plural(deck.cards.length, "card")} known</h2>
+              <p>{count.again} {count.again === 1 ? "needs" : "need"} practice, {count.new} not practiced yet</p>
+              <ChanceBars deck={deck} />
+            </section>
+          )}
+        </aside>
+        <div>
           <div className="list-head">
-            <h2>{plural(deck.cards.length, "card")}</h2>
+            <h2>{deck.cards.length > 0 ? plural(deck.cards.length, "card") : "Write your first card"}</h2>
             {deck.cards.length > 5 && (
               <input type="search" id="search" aria-label="Search cards" placeholder="Search cards" value={search} onChange={(e) => setSearch(e.target.value)} />
             )}
           </div>
-          <ul className="cards">
+          <PasteCards deckId={deck.id} />
+          <ul className="chips">
+            {!wanted && (
+              <li className="adder">
+                <CardForm tint={tint(deck, deck.cards.length)} onSave={(text) => library.addCards(deck.id, [newCard(text)])}>
+                  <button className="primary">Add card</button>
+                  <p className="hint">More than one right answer? Separate them with a bar: USA | United States</p>
+                </CardForm>
+              </li>
+            )}
             {shown.map(({ card, index }) => (
-              <CardRow key={card.id} card={card} deckId={deck.id} index={index} count={deck.cards.length} movable={!wanted && deck.cards.length > 1} />
+              <CardChip key={card.id} card={card} deck={deck} index={index} movable={!wanted && deck.cards.length > 1} />
             ))}
           </ul>
-          {shown.length === 0 && <p>No cards match “{search.trim()}”.</p>}
-        </section>
-      )}
-      <DeckActions deck={deck} />
+          {shown.length === 0 && wanted && <p>No cards match “{search.trim()}”.</p>}
+          <DeckActions deck={deck} />
+        </div>
+      </div>
     </Page>
   );
 }

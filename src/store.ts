@@ -67,6 +67,9 @@ export function useLibrary(): State {
   );
 }
 
+/** Counts from the oldest deck, so adding decks leaves the others alone. A deck not in the library counts as the next one. */
+export const deckNumber = (deckId: string) => state.decks.length - state.decks.findIndex((deck) => deck.id === deckId);
+
 const updateDeck = (deckId: string, change: (deck: Deck) => Deck) =>
   update((decks) => decks.map((deck) => (deck.id === deckId ? change(deck) : deck)));
 

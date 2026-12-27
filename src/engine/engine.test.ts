@@ -106,6 +106,8 @@ describe("PracticeSession", () => {
       if (correct) rightAnswers.set(session.current.id, (rightAnswers.get(session.current.id) ?? 0) + 1);
       else wrong++;
       const { right, comingBack, notAsked } = session.progress;
+      const standings = session.cards.map((card) => session.standing(card));
+      expect(["right", "again", "new"].map((one) => standings.filter((standing) => standing === one).length)).toEqual([right, comingBack, notAsked]);
       expect(right + comingBack + notAsked).toBe(size);
       if (session.finished) break;
       session.advance();

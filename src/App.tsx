@@ -19,16 +19,13 @@ function Screen() {
   }
   if (deck) return <DeckPage key={deck.id} deck={deck} />;
   return (
-    <Page
-      title="Deck not found"
-      band={
-        <>
-          <h1>That deck isn't in this browser</h1>
-          <p>It may have been deleted, or made on another device.</p>
-          <a className="button primary" href="#/">Go to your decks</a>
-        </>
-      }
-    />
+    <Page title="Deck not found">
+      <div className="message">
+        <h1>That deck isn't in this browser</h1>
+        <p>It may have been deleted, or made on another device.</p>
+        <a className="button primary" href="#/">Go to your decks</a>
+      </div>
+    </Page>
   );
 }
 
