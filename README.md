@@ -2,7 +2,7 @@
 
 A flashcard website where the cards you get wrong come back until you get them right.
 
-![A practice session. The card shows a wrong answer, the right one, and a note that the card will come back.](docs/practice.jpg)
+![A practice session. The card shows a wrong answer, the right one, and a note that the card will come back.](docs/practice.png)
 
 - **Practice that adapts.** Every card is asked, and wrong ones return at a random point.
 - **Type answers or flip the card.** Flipped cards can be swiped right or left. Typed answers
@@ -11,7 +11,7 @@ A flashcard website where the cards you get wrong come back until you get them r
 - **Easy to share.** A link holds the whole deck, so there is no account and no server.
 - **Works on phones**, by keyboard, and in light and dark mode.
 
-![The welcome page](docs/welcome.jpg)
+![The welcome page](docs/welcome.png)
 
 ## Run it
 
