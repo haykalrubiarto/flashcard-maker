@@ -15,9 +15,20 @@ an even draw they stay around question 11.
 
 ![Line chart over ten practice sessions. Hard cards are first asked at question 11.2 in session 1 and 2.9 in session 10. Easy cards move from 11.5 to 16.2. With an even draw, hard cards stay at 11.2.](simulation/results/first-asked.svg)
 
+## Background
+
+I use flashcards to review and to memorize key terms. Writing them by hand is slow, and one mistake
+can mean redoing the whole card. That is why I made the first version, a Java desktop app, for my
+CPSC 210 project at UBC in early 2025. It doubled a card's chance of coming up after each wrong
+answer.
+
+In that project's write-up I said I would split its `Quiz` class into one part for the session and
+another for choosing cards. This rewrite does that, in
+[`session.ts`](src/engine/session.ts) and [`scheduler.ts`](src/engine/scheduler.ts).
+
 ## Method
 
-The website is a rewrite of a Java desktop app. The simulation runs three rules on the same student,
+The simulation runs three rules on the same student,
 4,000 sessions each, until every card has been answered correctly once:
 
 | Rule | How the next card is chosen | When a card leaves |
@@ -108,4 +119,4 @@ which takes O(log n) per question where the Java version scanned the whole deck.
 - `simulation/`: the three rules, the measurements, their tests and the saved results.
 - `src/ui/` and `src/store.ts`: the pages, and the decks saved in the browser.
 
-Built with React, TypeScript and Vite, and tested with Vitest.
+Built with React, TypeScript and Vite, and tested with Vitest. Released under the [MIT license](LICENSE).
