@@ -1,4 +1,4 @@
-"""Makes decks.csv: 500 real learners, 20 words each, with how often each word was answered correctly.
+"""Makes decks.csv: 500 decks from real learners, 20 words each, with how often each word was answered correctly.
 
 Source: the practice records Duolingo published with Settles and Meeder (2016),
 "A Trainable Spaced Repetition Model for Language Learning". See README.md in this folder.
@@ -39,7 +39,7 @@ for (user, language, _), (_, seen, correct) in sorted(latest.items()):
 
 rng = random.Random(210)
 enough = [words for words in learners.values() if len(words) >= WORDS]
-print(f"{len(enough)} learners with {WORDS} or more words, keeping {DECKS}")
+print(f"{len(enough)} decks with {WORDS} or more words, keeping {DECKS}")
 
 with open(Path(__file__).with_name("decks.csv"), "w", newline="") as file:
     writer = csv.writer(file, lineterminator="\n")

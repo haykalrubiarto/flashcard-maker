@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { seeded } from "../src/engine/seeded.ts";
 import { readLearners } from "./learners.ts";
-import { acrossSessions, evenDraw, fewestPossible, firstAsked, doublingOnly, measure, website, type Student } from "./simulate.ts";
+import { acrossSessions, doublingOnly, evenDraw, fewestPossible, firstAsked, measure, website, type Student } from "./simulate.ts";
 
 const student: Student = { accuracy: [...Array(3).fill(0.3), ...Array(17).fill(0.95)], hard: 3 };
 const perfect: Student = { accuracy: Array(20).fill(1), hard: 3 };
@@ -15,17 +15,17 @@ describe("checks against results known from theory", () => {
     const { mean, standardError } = measure(doublingOnly, perfect, RUNS, seeded(1));
     expect(Math.abs(mean - expected)).toBeLessThan(3 * standardError);
   });
-  it.each([["even draw", evenDraw], ["website", website]])("%s asks a perfect student each card once", (_, policy) => {
-    expect(measure(policy, perfect, 50, seeded(2))).toEqual({ mean: 20, standardError: 0, repeatShare: 0 });
+  it.each([["even draw", evenDraw], ["website", website]])("%s asks a perfect student each card once", (_, rule) => {
+    expect(measure(rule, perfect, 50, seeded(2))).toEqual({ mean: 20, standardError: 0, repeats: 0 });
   });
-  it.each([["even draw", evenDraw], ["website", website]])("%s averages the fewest questions possible", (_, policy) => {
-    const { mean, standardError } = measure(policy, student, RUNS, seeded(3));
+  it.each([["even draw", evenDraw], ["website", website]])("%s averages the fewest questions possible", (_, rule) => {
+    const { mean, standardError } = measure(rule, student, RUNS, seeded(3));
     expect(Math.abs(mean - fewestPossible(student))).toBeLessThan(3 * standardError);
   });
 });
 
 describe("what the website changes", () => {
-  it("needs fewer questions than the doubling only", () => {
+  it("needs less than half the questions of doubling only", () => {
     expect(measure(website, student, RUNS, seeded(4)).mean).toBeLessThan(measure(doublingOnly, student, RUNS, seeded(4)).mean / 2);
   });
   it("repeats a card straight away only when it is the last one left", () => {

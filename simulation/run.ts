@@ -2,7 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { seeded } from "../src/engine/seeded.ts";
 import { lineChart } from "./chart.ts";
 import { readLearners } from "./learners.ts";
-import { acrossSessions, average, evenDraw, fewestPossible, firstAsked, doublingOnly, measure, website, type Policy, type Student } from "./simulate.ts";
+import { acrossSessions, average, doublingOnly, evenDraw, fewestPossible, firstAsked, measure, website, type Rule, type Student } from "./simulate.ts";
 
 /** Runs the study and writes every number and the chart used in the README. */
 
@@ -19,20 +19,18 @@ const madeUp = (cards: number, hard: number, hardAccuracy: number): Student => (
 });
 const usual = madeUp(20, HARD, 0.3);
 const madeUpStudents: Record<string, Student> = {
-  "Made up: 20 cards, 3 hard": usual,
+  [`Made up: 20 cards, ${HARD} hard`]: usual,
   "Made up: 20 cards, 10 hard": madeUp(20, 10, 0.3),
   "Made up: 20 cards, 3 very hard": madeUp(20, 3, 0.1),
   "Made up: 100 cards, 15 hard": madeUp(100, 15, 0.3),
 };
-const policies: Record<string, Policy> = { "Doubling only": doublingOnly, "Even draw": evenDraw, Website: website };
+const rules: Record<string, Rule> = { "Doubling only": doublingOnly, "Even draw": evenDraw, Website: website };
 
-/** The standard error is across learners here, because sessions by one learner are alike. */
-function measureLearners(policy: Policy) {
+/** The standard error is across decks here, because sessions on one deck are alike. */
+function measureLearners(rule: Rule) {
   const random = seeded(SEED);
-  const each = learners.map((learner) => measure(policy, learner, RUNS_PER_LEARNER, random));
-  const { mean, standardError } = average(each.map((learner) => learner.mean));
-  const repeats = average(each.map((learner) => learner.mean * learner.repeatShare)).mean;
-  return { mean, standardError, repeatShare: repeats / mean };
+  const each = learners.map((learner) => measure(rule, learner, RUNS_PER_LEARNER, random));
+  return { ...average(each.map(({ mean }) => mean)), repeats: average(each.map(({ repeats }) => repeats)).mean };
 }
 
 const questionRow = (student: string, rule: string, result: ReturnType<typeof measure>, fewest: number) => ({
@@ -41,46 +39,48 @@ const questionRow = (student: string, rule: string, result: ReturnType<typeof me
   questions: result.mean.toFixed(2),
   standard_error: result.standardError.toFixed(2),
   fewest_possible: fewest.toFixed(2),
-  same_card_twice_in_a_row: `${(result.repeatShare * 100).toFixed(1)}%`,
+  same_card_twice_in_a_row: `${((result.repeats / result.mean) * 100).toFixed(1)}%`,
 });
 const questions = [
-  ...Object.entries(policies).map(([rule, policy]) =>
-    questionRow(`${learners.length} real learners`, rule, measureLearners(policy), average(learners.map(fewestPossible)).mean),
+  ...Object.entries(rules).map(([ruleName, rule]) =>
+    questionRow(`${learners.length} decks from real learners`, ruleName, measureLearners(rule), average(learners.map(fewestPossible)).mean),
   ),
   ...Object.entries(madeUpStudents).flatMap(([name, student]) =>
-    Object.entries(policies).map(([rule, policy]) =>
-      questionRow(name, rule, measure(policy, student, RUNS, seeded(SEED)), fewestPossible(student)),
+    Object.entries(rules).map(([ruleName, rule]) =>
+      questionRow(name, ruleName, measure(rule, student, RUNS, seeded(SEED)), fewestPossible(student)),
     ),
   ),
 ];
 
-/** When hard and easy cards are first asked in each session, averaged over students. */
-function order(students: Student[], runs: number) {
-  const random = seeded(SEED);
-  const each = students.map((student) => acrossSessions(student, SESSIONS, runs, random));
-  return Array.from({ length: SESSIONS }, (_, i) => ({
-    hard: average(each.map((sessions) => sessions[i]!.hard)).mean,
-    easy: average(each.map((sessions) => sessions[i]!.easy)).mean,
-  }));
+/**
+ * When cards are first asked, averaged over students: hard and easy cards in each session on the website,
+ * and hard cards with an even draw, which remembers nothing and so is the same in every session.
+ */
+function averageFirstAsked(students: Student[], runs: number) {
+  const websiteRandom = seeded(SEED);
+  const each = students.map((student) => acrossSessions(student, SESSIONS, runs, websiteRandom));
+  const evenRandom = seeded(SEED);
+  const evenHard = students.flatMap((student) =>
+    Array.from({ length: runs }, () => firstAsked(evenDraw(student, evenRandom), student).hard),
+  );
+  return {
+    website: Array.from({ length: SESSIONS }, (_, i) => ({
+      hard: average(each.map((sessions) => sessions[i]!.hard)).mean,
+      easy: average(each.map((sessions) => sessions[i]!.easy)).mean,
+    })),
+    evenDrawHard: average(evenHard).mean,
+  };
 }
-/** The even draw remembers nothing, so this is the same in every session. */
-function evenDrawOrder(students: Student[], runs: number) {
-  const random = seeded(SEED);
-  const hard = students.flatMap((student) => Array.from({ length: runs }, () => firstAsked(evenDraw(student, random), student).hard));
-  return average(hard).mean;
-}
-const real = order(learners, RUNS_PER_LEARNER);
-const realEven = evenDrawOrder(learners, RUNS_PER_LEARNER);
-const invented = order([usual], RUNS);
-const inventedEven = evenDrawOrder([usual], RUNS);
-const firstAskedRows = real.map(({ hard, easy }, i) => ({
+const realFirstAsked = averageFirstAsked(learners, RUNS_PER_LEARNER);
+const madeUpFirstAsked = averageFirstAsked([usual], RUNS);
+const firstAskedRows = realFirstAsked.website.map(({ hard, easy }, i) => ({
   session: i + 1,
   real_hard: hard.toFixed(1),
   real_easy: easy.toFixed(1),
-  real_hard_even_draw: realEven.toFixed(1),
-  made_up_hard: invented[i]!.hard.toFixed(1),
-  made_up_easy: invented[i]!.easy.toFixed(1),
-  made_up_hard_even_draw: inventedEven.toFixed(1),
+  real_hard_even_draw: realFirstAsked.evenDrawHard.toFixed(1),
+  made_up_hard: madeUpFirstAsked.website[i]!.hard.toFixed(1),
+  made_up_easy: madeUpFirstAsked.website[i]!.easy.toFixed(1),
+  made_up_hard_even_draw: madeUpFirstAsked.evenDrawHard.toFixed(1),
 }));
 
 const csv = (rows: object[]) =>
@@ -94,12 +94,12 @@ writeFileSync(
   new URL("first-asked.svg", results),
   lineChart({
     title: "Doubling moves hard cards forward, but not by much for real learners",
-    subtitle: "Average question at which the 3 hardest of 20 cards are first asked.",
+    subtitle: `Average question at which the ${HARD} hardest of ${usual.accuracy.length} cards are first asked.`,
     xLabel: "Practice session",
     lines: [
-      { name: "Real, even draw", colour: "#898781", dashed: true, values: real.map(() => realEven) },
-      { name: "Real, website", colour: "#257de0", values: real.map(({ hard }) => hard) },
-      { name: "Made up, website", colour: "#f47230", values: invented.map(({ hard }) => hard) },
+      { name: "Real, even draw", colour: "#898781", dashed: true, values: realFirstAsked.website.map(() => realFirstAsked.evenDrawHard) },
+      { name: "Real, website", colour: "#257de0", values: realFirstAsked.website.map(({ hard }) => hard) },
+      { name: "Made up, website", colour: "#f47230", values: madeUpFirstAsked.website.map(({ hard }) => hard) },
     ],
   }),
 );

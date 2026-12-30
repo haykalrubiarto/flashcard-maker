@@ -18,14 +18,14 @@ export interface Student {
 
 type Random = () => number;
 /** Runs one session and returns the cards in the order they were asked. */
-export type Policy = (student: Student, random: Random) => number[];
+export type Rule = (student: Student, random: Random) => number[];
 
 /**
  * Doubling without removal: draw in proportion to chance, double it when wrong,
  * reset it to 1 when right. Cards never leave the draw, so the session is stopped
  * once every card has been right once.
  */
-export const doublingOnly: Policy = (student, random) => {
+export const doublingOnly: Rule = (student, random) => {
   const chance: number[] = Array(student.accuracy.length).fill(1);
   const known = new Set<number>();
   const asked: number[] = [];
@@ -45,7 +45,7 @@ export const doublingOnly: Policy = (student, random) => {
 };
 
 /** No weights at all: draw evenly, and remove a card once it is right. */
-export const evenDraw: Policy = (student, random) => {
+export const evenDraw: Rule = (student, random) => {
   const left = Array.from({ length: student.accuracy.length }, (_, card) => card);
   const asked: number[] = [];
   while (left.length > 0) {
@@ -73,7 +73,7 @@ function practice(cards: Card[], student: Student, random: Random) {
   }
 }
 
-export const website: Policy = (student, random) => practice(newCards(student.accuracy.length), student, random).asked;
+export const website: Rule = (student, random) => practice(newCards(student.accuracy.length), student, random).asked;
 
 /**
  * The fewest questions any rule can average. A card known with probability p
@@ -88,17 +88,16 @@ export function average(values: number[]) {
   return { mean, standardError: Math.sqrt(variance / values.length) };
 }
 
-/** Average questions per session, its standard error, and how often a card is asked twice in a row. */
-export function measure(policy: Policy, student: Student, runs: number, random: Random) {
+/** Average questions per session, its standard error, and how many times per session a card is asked twice in a row. */
+export function measure(rule: Rule, student: Student, runs: number, random: Random) {
   const lengths: number[] = [];
   let repeats = 0;
   for (let i = 0; i < runs; i++) {
-    const asked = policy(student, random);
+    const asked = rule(student, random);
     lengths.push(asked.length);
     repeats += asked.filter((card, at) => card === asked[at - 1]).length;
   }
-  const total = lengths.reduce((a, b) => a + b, 0);
-  return { ...average(lengths), repeatShare: repeats / total };
+  return { ...average(lengths), repeats: repeats / runs };
 }
 
 /** Average question number at which hard and easy cards are first asked. */

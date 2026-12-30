@@ -1,7 +1,7 @@
 student,rule,questions,standard_error,fewest_possible,same_card_twice_in_a_row
-500 real learners,Doubling only,77.42,0.22,22.31,5.4%
-500 real learners,Even draw,22.32,0.05,22.31,2.0%
-500 real learners,Website,22.31,0.05,22.31,0.7%
+500 decks from real learners,Doubling only,77.42,0.22,22.31,5.4%
+500 decks from real learners,Even draw,22.32,0.05,22.31,2.0%
+500 decks from real learners,Website,22.31,0.05,22.31,0.7%
 "Made up: 20 cards, 3 hard",Doubling only,88.91,0.46,27.89,9.5%
 "Made up: 20 cards, 3 hard",Even draw,27.92,0.08,27.89,10.7%
 "Made up: 20 cards, 3 hard",Website,27.88,0.08,27.89,6.8%
