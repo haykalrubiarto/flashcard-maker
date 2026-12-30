@@ -40,6 +40,11 @@ The students come from two places:
 - Made-up students, 4,000 sessions each: easy cards are right 95% of the time, hard ones 30% and
   very hard ones 10%. They test decks that are harder or longer than the real ones.
 
+In the results table, every session starts with new cards, so nothing carries over. The chart at the
+top follows each deck through ten sessions in a row, with the website keeping each card's chance from
+one session to the next, as it does for a saved deck. It repeats those ten sessions 40 times per real
+deck and 4,000 times for the made-up student.
+
 Two results from probability check the simulation:
 
 - A card known with probability *p* takes 1/*p* tries on average to get right once. Adding that up
@@ -54,7 +59,7 @@ Average questions per session, plus or minus one standard error:
 
 | Student | Doubling only | Even draw | Website | Fewest possible |
 |---|---|---|---|---|
-| 500 real learners | 77.42 ± 0.22 | 22.32 ± 0.05 | 22.31 ± 0.05 | 22.31 |
+| 500 decks from real learners | 77.42 ± 0.22 | 22.32 ± 0.05 | 22.31 ± 0.05 | 22.31 |
 | Made up: 20 cards, 3 hard | 88.91 ± 0.46 | 27.92 ± 0.08 | 27.88 ± 0.08 | 27.89 |
 | Made up: 20 cards, 10 hard | 124.27 ± 0.61 | 43.85 ± 0.14 | 43.89 ± 0.14 | 43.86 |
 | Made up: 20 cards, 3 very hard | 123.76 ± 0.71 | 47.93 ± 0.26 | 48.09 ± 0.26 | 47.89 |
@@ -65,7 +70,9 @@ Average questions per session, plus or minus one standard error:
   against 2.0% for the even draw and 5.4% for the "doubling only" rule. On the website this happens only when
   one card is left.
 - Doubling matters most when some cards are missed often. Real learners usually get even their
-  hardest words right the first time, so most of those cards never build up a higher chance.
+  hardest words right the first time, so most of those cards never build up a higher chance. Halving
+  also takes some of it back: a new card missed once and then answered right ends the session with
+  the same chance it started with.
 
 The full tables are in [`simulation/results`](simulation/results).
 
@@ -87,6 +94,8 @@ The simulation uses a fixed seed, so it gives the same numbers every time.
 
 - The real learners used Duolingo, not this website, and were practicing languages. Its exercises may
   be easier than recalling an answer from nothing.
+- Each deck is one learner studying one language, so someone who studied two languages could be
+  behind two of the 500 decks. The extract has no learner IDs to check this with.
 - The extract keeps only words answered at least 10 times by learners with 20 or more such words, so
   it leans toward people who practiced a lot. With as few as 10 answers, a word's true accuracy is
   also uncertain, and picking the 3 lowest makes them look a little harder than they are.
@@ -105,20 +114,21 @@ The simulation uses a fixed seed, so it gives the same numbers every time.
 
 - Type answers or flip the card. Typed answers ignore capitals, accents, sentence punctuation and a
   leading "the" or "a". A likely typo is shown next to the answer and you decide whether it counts.
-- Answers with numbers or symbols must match exactly apart from capitals and spacing. Use `|`
-  between accepted answers: `USA | United States`.
+- Answers with numbers or symbols must match exactly apart from capitals and extra spaces, so `3cm`
+  does not match `3 cm`. Use `|` between accepted answers: `3 cm | 3cm`.
 - Add cards one at a time or paste two columns from a spreadsheet.
 - A share link holds the whole deck in the part of the address after `#`, which browsers do not send
   to the server. There is no account.
 - Decks can be saved to and opened from plain JSON files.
 
 A card's chance stays between a quarter of a new card's and 32 times it, and a wrong answer always
-lifts it to at least twice a new card's. Cards are drawn with a Fenwick tree, which takes O(log n)
-per question where scanning the whole deck would take O(n).
+lifts it to at least twice a new card's.
 
 ## Where things are
 
 - `src/engine/`: card choice, practice sessions, answer checking and file formats. No interface code.
+  Cards are drawn with a Fenwick tree, which takes O(log n) per question where scanning the whole
+  deck would take O(n).
 - `simulation/`: the three rules, the measurements, their tests, the learner data and the saved
   results.
 - `src/ui/` and `src/store.ts`: the pages, and the decks saved in the browser.
