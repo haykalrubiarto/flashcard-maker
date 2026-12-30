@@ -2,17 +2,17 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { seeded } from "../src/engine/seeded.ts";
 import { readLearners } from "./learners.ts";
-import { acrossSessions, evenDraw, fewestPossible, firstAsked, javaRule, measure, website, type Student } from "./simulate.ts";
+import { acrossSessions, evenDraw, fewestPossible, firstAsked, doublingOnly, measure, website, type Student } from "./simulate.ts";
 
 const student: Student = { accuracy: [...Array(3).fill(0.3), ...Array(17).fill(0.95)], hard: 3 };
 const perfect: Student = { accuracy: Array(20).fill(1), hard: 3 };
 const RUNS = 4000;
 
 describe("checks against results known from theory", () => {
-  it("Java rule with a perfect student is the coupon collector problem: n(1 + 1/2 + ... + 1/n) questions", () => {
+  it("doubling only with a perfect student is the coupon collector problem: n(1 + 1/2 + ... + 1/n) questions", () => {
     let expected = 0;
     for (let k = 1; k <= 20; k++) expected += 20 / k;
-    const { mean, standardError } = measure(javaRule, perfect, RUNS, seeded(1));
+    const { mean, standardError } = measure(doublingOnly, perfect, RUNS, seeded(1));
     expect(Math.abs(mean - expected)).toBeLessThan(3 * standardError);
   });
   it.each([["even draw", evenDraw], ["website", website]])("%s asks a perfect student each card once", (_, policy) => {
@@ -25,8 +25,8 @@ describe("checks against results known from theory", () => {
 });
 
 describe("what the website changes", () => {
-  it("needs fewer questions than the Java rule", () => {
-    expect(measure(website, student, RUNS, seeded(4)).mean).toBeLessThan(measure(javaRule, student, RUNS, seeded(4)).mean / 2);
+  it("needs fewer questions than the doubling only", () => {
+    expect(measure(website, student, RUNS, seeded(4)).mean).toBeLessThan(measure(doublingOnly, student, RUNS, seeded(4)).mean / 2);
   });
   it("repeats a card straight away only when it is the last one left", () => {
     const random = seeded(5);

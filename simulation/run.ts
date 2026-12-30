@@ -2,7 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { seeded } from "../src/engine/seeded.ts";
 import { lineChart } from "./chart.ts";
 import { readLearners } from "./learners.ts";
-import { acrossSessions, average, evenDraw, fewestPossible, firstAsked, javaRule, measure, website, type Policy, type Student } from "./simulate.ts";
+import { acrossSessions, average, evenDraw, fewestPossible, firstAsked, doublingOnly, measure, website, type Policy, type Student } from "./simulate.ts";
 
 /** Runs the study and writes every number and the chart used in the README. */
 
@@ -24,7 +24,7 @@ const madeUpStudents: Record<string, Student> = {
   "Made up: 20 cards, 3 very hard": madeUp(20, 3, 0.1),
   "Made up: 100 cards, 15 hard": madeUp(100, 15, 0.3),
 };
-const policies: Record<string, Policy> = { "Java rule": javaRule, "Even draw": evenDraw, Website: website };
+const policies: Record<string, Policy> = { "Doubling only": doublingOnly, "Even draw": evenDraw, Website: website };
 
 /** The standard error is across learners here, because sessions by one learner are alike. */
 function measureLearners(policy: Policy) {

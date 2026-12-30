@@ -7,8 +7,9 @@ simulation that tests how it picks the next card.
 
 If a missed card becomes twice as likely to be drawn, do you finish the deck in fewer questions? In
 this simulation, no. On 500 decks with accuracy taken from real Duolingo learners, the website needs
-22.3 questions on average and the rule it replaced needs 77.4. All of that gain comes from removing
-a card once it is right. Drawing cards evenly, with no weights, also takes 22.3.
+22.3 questions on average. A rule that only doubles, and never removes a card, needs 77.4. All of
+that gain comes from removing a card once it is right, because drawing cards evenly, with no weights,
+also takes 22.3.
 
 Doubling does bring hard cards up earlier, but only slightly for these learners: from question 10.9
 in the first session to 9.4 in the tenth. For a made-up student who misses hard cards 70% of the
@@ -18,18 +19,18 @@ time, they move from question 11.2 to 2.9.
 
 ## Method
 
-The website is a rewrite of a Java desktop app. The simulation runs the old rule, the new one and a
-plain even draw on the same students, until every card has been answered correctly once:
+The simulation runs three rules on the same students until every card has been answered correctly
+once:
 
 | Rule | How the next card is chosen | When a card leaves |
 |---|---|---|
-| Java rule | A wrong answer doubles the card's chance, a right one resets it to 1 | Never |
+| Doubling only | A wrong answer doubles the card's chance, a right one resets it to 1 | Never |
 | Even draw | Every remaining card is equally likely | Once it is right |
 | Website | A wrong answer doubles the card's chance, a right one halves it, and a card rests for up to 3 questions after being asked | Once it is right |
 
-Going straight from the Java rule to the website changes two things at once, the weights and the
-removal. The even draw changes only the removal, so it shows which of the two matters. The website
-row runs the same `PracticeSession` code as the site.
+The website doubles chances and also removes cards. The even draw only removes them, and the first
+rule only doubles, so together they show which of the two matters. The website row runs the same
+`PracticeSession` code as the site.
 
 The students come from two places:
 
@@ -44,14 +45,14 @@ Two results from probability check the simulation:
 - A card known with probability *p* takes 1/*p* tries on average to get right once. Adding that up
   over the deck gives the fewest questions any rule can average. With 3 cards at 30% and 17 at 95%,
   that is 3/0.3 + 17/0.95 = 27.89.
-- With a student who is always right, the Java rule becomes the coupon collector problem, which
+- With a student who is always right, the "doubling only" rule is the coupon collector problem, which
   averages *n*(1 + 1/2 + ... + 1/*n*) questions. The tests check that the simulation agrees.
 
 ## Results
 
 Average questions per session, plus or minus one standard error:
 
-| Student | Java rule | Even draw | Website | Fewest possible |
+| Student | Doubling only | Even draw | Website | Fewest possible |
 |---|---|---|---|---|
 | 500 real learners | 77.42 ± 0.22 | 22.32 ± 0.05 | 22.31 ± 0.05 | 22.31 |
 | Made up: 20 cards, 3 hard | 88.91 ± 0.46 | 27.92 ± 0.08 | 27.88 ± 0.08 | 27.89 |
@@ -61,7 +62,7 @@ Average questions per session, plus or minus one standard error:
 
 - Removing right answers reaches the minimum for every student, with or without weights.
 - For real learners, the same card comes up twice in a row in 0.7% of the website's questions,
-  against 2.0% for the even draw and 5.4% for the Java rule. On the website this happens only when
+  against 2.0% for the even draw and 5.4% for the "doubling only" rule. On the website this happens only when
   one card is left.
 - Doubling matters most when some cards are missed often. Real learners usually get even their
   hardest words right the first time, so most of those cards never build up a higher chance.
@@ -92,8 +93,8 @@ The simulation uses a fixed seed, so it gives the same numbers every time.
 - The made-up accuracies of 95%, 30% and 10% are chosen values.
 - Simulated students never learn, and each answer is independent of the last. The study measures how
   questions are shared out. It cannot show how much someone remembers.
-- The Java app had no end to a session. Stopping it once every card has been right is a choice made
-  for this comparison.
+- The "doubling only" rule never ends by itself. Stopping it once every card has been right is a
+  choice made for this comparison.
 - For real learners the standard error is across the 500 decks. For made-up students it covers
   randomness in the simulation only.
 - The website does not space practice over days, and it saves decks in one browser.
@@ -109,11 +110,11 @@ The simulation uses a fixed seed, so it gives the same numbers every time.
 - Add cards one at a time or paste two columns from a spreadsheet.
 - A share link holds the whole deck in the part of the address after `#`, which browsers do not send
   to the server. There is no account.
-- Deck files are plain JSON that the Java version can also read.
+- Decks can be saved to and opened from plain JSON files.
 
 A card's chance stays between a quarter of a new card's and 32 times it, and a wrong answer always
-lifts it to at least twice a new card's. The Java version had no limit, so its `int` overflowed after 31 wrong answers in a row. Cards are drawn with a Fenwick tree,
-which takes O(log n) per question where the Java version scanned the whole deck.
+lifts it to at least twice a new card's. Cards are drawn with a Fenwick tree, which takes O(log n)
+per question where scanning the whole deck would take O(n).
 
 ## Where things are
 

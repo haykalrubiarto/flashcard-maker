@@ -3,17 +3,16 @@ import { FenwickTree } from "./fenwick.ts";
 /**
  * Chooses which card to ask next.
  *
- * This is the original Quiz.java idea (every card has a chance of being drawn,
- * and a wrong answer doubles it) with these changes:
+ * Every card has a chance of being drawn, and a wrong answer doubles it.
  *
  *  - A card leaves the draw once it is answered correctly, so a session asks
  *    every card and ends when there are none left.
- *  - A right answer halves the chance instead of resetting it, so cards that
- *    have been difficult still come up early next time.
+ *  - A right answer only halves the chance, so cards that have been
+ *    difficult still come up early next time.
  *  - A card that was just asked rests for a few questions, so you recall the
  *    answer rather than repeat what you just read.
- *  - Draws and updates are O(log n) rather than O(n), and chances are capped, so
- *    they cannot overflow.
+ *  - Draws and updates are O(log n), and chances are capped, so one card cannot
+ *    crowd out the rest.
  *
  * A card's chance is stored as a level: chance = 2^level, and 0 is a new card.
  */

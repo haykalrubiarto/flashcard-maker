@@ -21,11 +21,11 @@ type Random = () => number;
 export type Policy = (student: Student, random: Random) => number[];
 
 /**
- * The rule in the Java version's Quiz.java: draw in proportion to chance, double
- * it when wrong, reset it to 1 when right. Cards never leave the draw. The app
- * had no end, so the session stops once every card has been right once.
+ * Doubling without removal: draw in proportion to chance, double it when wrong,
+ * reset it to 1 when right. Cards never leave the draw, so the session is stopped
+ * once every card has been right once.
  */
-export const javaRule: Policy = (student, random) => {
+export const doublingOnly: Policy = (student, random) => {
   const chance: number[] = Array(student.accuracy.length).fill(1);
   const known = new Set<number>();
   const asked: number[] = [];

@@ -170,9 +170,9 @@ describe("transfer", () => {
   const deck = makeDeck("Bio – 1", [{ question: "Où? 日本 <b>", answer: 'a "quote" | b' }, { question: "q", answer: "a" }]);
   const text = (d: typeof deck) => d.cards.map(({ question, answer }) => ({ question, answer }));
 
-  it("reads files saved by the Java app", () => {
-    const java = '[\n    {\n        "question": "What\'s the fastest land animal?",\n        "answer": "Cheetah"\n    }\n]';
-    const [read] = readFile(java, "flashcardSet.json");
+  it("reads a plain list of questions and answers", () => {
+    const file = '[\n    {\n        "question": "What\'s the fastest land animal?",\n        "answer": "Cheetah"\n    }\n]';
+    const [read] = readFile(file, "flashcardSet.json");
     expect(read!.name).toBe("flashcardSet");
     expect(read!.cards[0]).toMatchObject({ answer: "Cheetah", level: 0 });
   });

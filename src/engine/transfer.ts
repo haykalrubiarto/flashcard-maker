@@ -62,11 +62,11 @@ export function readLibrary(text: string): Deck[] {
 export const writeLibrary = (decks: Deck[], indent?: number) =>
   JSON.stringify({ version: 1, decks }, null, indent);
 
-/** The same array of question/answer objects the Java app reads and writes. */
+/** A plain array of question/answer objects, without progress. */
 export const writeDeckFile = (deck: Deck) =>
   JSON.stringify(deck.cards.map(({ question, answer }) => ({ question, answer })), null, 4);
 
-/** Reads a deck file (Java app or website) or a full backup, as new decks. */
+/** Reads a deck file or a full backup, as new decks. */
 export function readFile(text: string, fileName: string): Deck[] {
   let value: unknown;
   try {

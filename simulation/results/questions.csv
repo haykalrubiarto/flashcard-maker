@@ -1,16 +1,16 @@
 student,rule,questions,standard_error,fewest_possible,same_card_twice_in_a_row
-500 real learners,Java rule,77.42,0.22,22.31,5.4%
+500 real learners,Doubling only,77.42,0.22,22.31,5.4%
 500 real learners,Even draw,22.32,0.05,22.31,2.0%
 500 real learners,Website,22.31,0.05,22.31,0.7%
-"Made up: 20 cards, 3 hard",Java rule,88.91,0.46,27.89,9.5%
+"Made up: 20 cards, 3 hard",Doubling only,88.91,0.46,27.89,9.5%
 "Made up: 20 cards, 3 hard",Even draw,27.92,0.08,27.89,10.7%
 "Made up: 20 cards, 3 hard",Website,27.88,0.08,27.89,6.8%
-"Made up: 20 cards, 10 hard",Java rule,124.27,0.61,43.86,15.4%
+"Made up: 20 cards, 10 hard",Doubling only,124.27,0.61,43.86,15.4%
 "Made up: 20 cards, 10 hard",Even draw,43.85,0.14,43.86,14.2%
 "Made up: 20 cards, 10 hard",Website,43.89,0.14,43.86,5.2%
-"Made up: 20 cards, 3 very hard",Java rule,123.76,0.71,47.89,29.1%
+"Made up: 20 cards, 3 very hard",Doubling only,123.76,0.71,47.89,29.1%
 "Made up: 20 cards, 3 very hard",Even draw,47.93,0.26,47.89,30.9%
 "Made up: 20 cards, 3 very hard",Website,48.09,0.26,47.89,18.2%
-"Made up: 100 cards, 15 hard",Java rule,634.52,2.35,139.47,3.4%
+"Made up: 100 cards, 15 hard",Doubling only,634.52,2.35,139.47,3.4%
 "Made up: 100 cards, 15 hard",Even draw,139.57,0.17,139.47,4.3%
 "Made up: 100 cards, 15 hard",Website,139.37,0.17,139.47,1.4%
