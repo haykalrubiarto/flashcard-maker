@@ -2,14 +2,14 @@ import { describe, expect, it } from "vitest";
 import { seeded } from "../src/engine/seeded.ts";
 import { acrossSessions, evenDraw, fewestPossible, firstAsked, javaRule, measure, website, type Student } from "./simulate.ts";
 
-const student: Student = { cards: 20, hard: 3, hardAccuracy: 0.3, easyAccuracy: 0.95 };
-const perfect: Student = { ...student, hardAccuracy: 1, easyAccuracy: 1 };
+const student: Student = { accuracy: [...Array(3).fill(0.3), ...Array(17).fill(0.95)], hard: 3 };
+const perfect: Student = { accuracy: Array(20).fill(1), hard: 3 };
 const RUNS = 4000;
 
 describe("checks against results known from theory", () => {
   it("Java rule with a perfect student is the coupon collector problem: n(1 + 1/2 + ... + 1/n) questions", () => {
     let expected = 0;
-    for (let k = 1; k <= perfect.cards; k++) expected += perfect.cards / k;
+    for (let k = 1; k <= 20; k++) expected += 20 / k;
     const { mean, standardError } = measure(javaRule, perfect, RUNS, seeded(1));
     expect(Math.abs(mean - expected)).toBeLessThan(3 * standardError);
   });
@@ -42,6 +42,6 @@ describe("what the website changes", () => {
 });
 
 it("finds where hard and easy cards are first asked", () => {
-  const small: Student = { ...student, cards: 4, hard: 2 };
+  const small: Student = { accuracy: [0.5, 0.5, 1, 1], hard: 2 };
   expect(firstAsked([2, 0, 0, 1, 3], small)).toEqual({ hard: 3, easy: 3 });
 });

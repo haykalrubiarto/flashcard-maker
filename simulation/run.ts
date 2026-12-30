@@ -9,12 +9,16 @@ const SEED = 210;
 const RUNS = 4000;
 const SESSIONS = 10;
 
-const usual: Student = { cards: 20, hard: 3, hardAccuracy: 0.3, easyAccuracy: 0.95 };
+const madeUp = (cards: number, hard: number, hardAccuracy: number): Student => ({
+  accuracy: Array.from({ length: cards }, (_, card) => (card < hard ? hardAccuracy : 0.95)),
+  hard,
+});
+const usual = madeUp(20, 3, 0.3);
 const students: Record<string, Student> = {
   "20 cards, 3 hard": usual,
-  "20 cards, 10 hard": { ...usual, hard: 10 },
-  "20 cards, 3 very hard": { ...usual, hardAccuracy: 0.1 },
-  "100 cards, 15 hard": { ...usual, cards: 100, hard: 15 },
+  "20 cards, 10 hard": madeUp(20, 10, 0.3),
+  "20 cards, 3 very hard": madeUp(20, 3, 0.1),
+  "100 cards, 15 hard": madeUp(100, 15, 0.3),
 };
 const policies = { "Java rule": javaRule, "Even draw": evenDraw, Website: website };
 
