@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { FenwickTree } from "./fenwick";
-import { checkAnswer, editDistance } from "./grading";
-import { MAX_LEVEL, MIN_LEVEL, nextLevel, restLength, Scheduler, weightOf } from "./scheduler";
-import { seeded } from "./seeded";
-import { PracticeSession } from "./session";
-import { decodeShared, encodeShared, makeDeck, readFile, readLibrary, readPastedCards, writeDeckFile, writeLibrary } from "./transfer";
+import { FenwickTree } from "./fenwick.ts";
+import { checkAnswer, editDistance } from "./grading.ts";
+import { MAX_LEVEL, MIN_LEVEL, nextLevel, restLength, Scheduler, weightOf } from "./scheduler.ts";
+import { seeded } from "./seeded.ts";
+import { PracticeSession } from "./session.ts";
+import { decodeShared, encodeShared, makeDeck, readFile, readLibrary, readPastedCards, writeDeckFile, writeLibrary } from "./transfer.ts";
 
 describe("FenwickTree", () => {
   it("agrees with a plain cumulative scan at every size and after updates", () => {

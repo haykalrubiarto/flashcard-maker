@@ -1,4 +1,4 @@
-import { FenwickTree } from "./fenwick";
+import { FenwickTree } from "./fenwick.ts";
 
 /**
  * Chooses which card to ask next.
