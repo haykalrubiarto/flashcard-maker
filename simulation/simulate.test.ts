@@ -1,5 +1,7 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { seeded } from "../src/engine/seeded.ts";
+import { readLearners } from "./learners.ts";
 import { acrossSessions, evenDraw, fewestPossible, firstAsked, javaRule, measure, website, type Student } from "./simulate.ts";
 
 const student: Student = { accuracy: [...Array(3).fill(0.3), ...Array(17).fill(0.95)], hard: 3 };
@@ -44,4 +46,16 @@ describe("what the website changes", () => {
 it("finds where hard and easy cards are first asked", () => {
   const small: Student = { accuracy: [0.5, 0.5, 1, 1], hard: 2 };
   expect(firstAsked([2, 0, 0, 1, 3], small)).toEqual({ hard: 3, easy: 3 });
+});
+
+it("reads the real learners, with their hardest words first", () => {
+  const learners = readLearners(readFileSync(new URL("./data/decks.csv", import.meta.url), "utf8"), 3);
+  expect(learners).toHaveLength(500);
+  for (const { accuracy } of learners) {
+    expect(accuracy).toHaveLength(20);
+    expect(accuracy).toEqual(accuracy.toSorted((a, b) => a - b));
+    // A word that was never right would never leave the deck.
+    expect(accuracy[0]).toBeGreaterThan(0);
+    expect(accuracy[19]).toBeLessThanOrEqual(1);
+  }
 });

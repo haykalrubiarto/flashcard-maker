@@ -81,6 +81,13 @@ export const website: Policy = (student, random) => practice(newCards(student.ac
  */
 export const fewestPossible = (student: Student) => student.accuracy.reduce((sum, p) => sum + 1 / p, 0);
 
+/** The average of some values and its standard error. */
+export function average(values: number[]) {
+  const mean = values.reduce((a, b) => a + b, 0) / values.length;
+  const variance = values.reduce((sum, value) => sum + (value - mean) ** 2, 0) / (values.length - 1);
+  return { mean, standardError: Math.sqrt(variance / values.length) };
+}
+
 /** Average questions per session, its standard error, and how often a card is asked twice in a row. */
 export function measure(policy: Policy, student: Student, runs: number, random: Random) {
   const lengths: number[] = [];
@@ -91,9 +98,7 @@ export function measure(policy: Policy, student: Student, runs: number, random: 
     repeats += asked.filter((card, at) => card === asked[at - 1]).length;
   }
   const total = lengths.reduce((a, b) => a + b, 0);
-  const mean = total / runs;
-  const variance = lengths.reduce((sum, length) => sum + (length - mean) ** 2, 0) / (runs - 1);
-  return { mean, standardError: Math.sqrt(variance / runs), repeatShare: repeats / total };
+  return { ...average(lengths), repeatShare: repeats / total };
 }
 
 /** Average question number at which hard and easy cards are first asked. */
@@ -113,11 +118,11 @@ export function acrossSessions(student: Student, sessions: number, runs: number,
   const averages = Array.from({ length: sessions }, () => ({ hard: 0, easy: 0 }));
   for (let run = 0; run < runs; run++) {
     let cards = newCards(student.accuracy.length);
-    for (const average of averages) {
+    for (const at of averages) {
       const result = practice(cards, student, random);
       const { hard, easy } = firstAsked(result.asked, student);
-      average.hard += hard / runs;
-      average.easy += easy / runs;
+      at.hard += hard / runs;
+      at.easy += easy / runs;
       cards = result.cards;
     }
   }
