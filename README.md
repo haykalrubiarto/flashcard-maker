@@ -16,21 +16,10 @@ time, they move from question 11.2 to 2.9.
 
 ![Line chart over ten practice sessions. For real learners, the hardest cards are first asked at question 10.9 in session 1 and 9.4 in session 10. For the made-up student they go from 11.2 to 2.9. With an even draw, real learners' hardest cards stay at 11.0.](simulation/results/first-asked.svg)
 
-## Background
-
-I use flashcards to review and to memorize key terms. Writing them by hand is slow, and one mistake
-can mean redoing the whole card. That is why I made the first version, a Java desktop app, for my
-CPSC 210 project at UBC in early 2025. It doubled a card's chance of coming up after each wrong
-answer.
-
-In that project's write-up I said I would split its `Quiz` class into one part for the session and
-another for choosing cards. This rewrite does that, in
-[`session.ts`](src/engine/session.ts) and [`scheduler.ts`](src/engine/scheduler.ts).
-
 ## Method
 
-The simulation runs three rules on the same students until every card has been answered correctly
-once:
+The website is a rewrite of a Java desktop app. The simulation runs the old rule, the new one and a
+plain even draw on the same students, until every card has been answered correctly once:
 
 | Rule | How the next card is chosen | When a card leaves |
 |---|---|---|
