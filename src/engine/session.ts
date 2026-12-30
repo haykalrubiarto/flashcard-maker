@@ -1,5 +1,5 @@
-import { nextLevel, Scheduler } from "./scheduler";
-import type { Card, Progress } from "./types";
+import { nextLevel, Scheduler } from "./scheduler.ts";
+import type { Card, Progress } from "./types.ts";
 
 /**
  * One practice run. Every card is asked, wrong ones go back in at random, and

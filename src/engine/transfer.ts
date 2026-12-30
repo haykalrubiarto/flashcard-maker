@@ -1,5 +1,5 @@
-import { MAX_LEVEL, MIN_LEVEL } from "./scheduler";
-import { newCard, newId, type CardText, type Deck, type Progress } from "./types";
+import { MAX_LEVEL, MIN_LEVEL } from "./scheduler.ts";
+import { newCard, newId, type CardText, type Deck, type Progress } from "./types.ts";
 
 /** Reading and writing decks: saved data, files, pasted text and share links. */
 
