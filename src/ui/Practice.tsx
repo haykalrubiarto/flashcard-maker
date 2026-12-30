@@ -253,7 +253,7 @@ function summary(session: PracticeSession): { heading: string; detail: string } 
 
 /** The whole deck fanned out, with the cards that were missed pulled up. */
 function ResultFan({ deck, session, missed }: { deck: Deck; session: PracticeSession; missed: Set<string> }) {
-  // shortcut: shows the first 40 cards, raise it if big decks need the full picture.
+  // Only the first 40 cards, so a big deck still reads as a fan.
   const cards = session.cards.slice(0, 40);
   const step = Math.min(12, 100 / cards.length);
   return (
