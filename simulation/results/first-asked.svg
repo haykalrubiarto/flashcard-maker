@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 420" width="820" height="420" font-family="system-ui, sans-serif" font-size="13">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="20" y="32" font-size="18" font-weight="600" fill="#0b0b0b">Hard cards move to the front as sessions go by</text>
+<text x="20" y="54" fill="#52514e">Average question at which a card is first asked. 20 cards, 3 hard, 4,000 simulated students.</text>
+<path d="M48 360H600" stroke="#c3c2b7"/><text x="38" y="364" fill="#6b6a65" text-anchor="end">0</text>
+<path d="M48 291H600" stroke="#e1e0d9"/><text x="38" y="295" fill="#6b6a65" text-anchor="end">5</text>
+<path d="M48 222H600" stroke="#e1e0d9"/><text x="38" y="226" fill="#6b6a65" text-anchor="end">10</text>
+<path d="M48 153H600" stroke="#e1e0d9"/><text x="38" y="157" fill="#6b6a65" text-anchor="end">15</text>
+<path d="M48 84H600" stroke="#e1e0d9"/><text x="38" y="88" fill="#6b6a65" text-anchor="end">20</text>
+<text x="48" y="380" fill="#6b6a65" text-anchor="middle">1</text>
+<text x="109" y="380" fill="#6b6a65" text-anchor="middle">2</text>
+<text x="171" y="380" fill="#6b6a65" text-anchor="middle">3</text>
+<text x="232" y="380" fill="#6b6a65" text-anchor="middle">4</text>
+<text x="293" y="380" fill="#6b6a65" text-anchor="middle">5</text>
+<text x="355" y="380" fill="#6b6a65" text-anchor="middle">6</text>
+<text x="416" y="380" fill="#6b6a65" text-anchor="middle">7</text>
+<text x="477" y="380" fill="#6b6a65" text-anchor="middle">8</text>
+<text x="539" y="380" fill="#6b6a65" text-anchor="middle">9</text>
+<text x="600" y="380" fill="#6b6a65" text-anchor="middle">10</text>
+<text x="324" y="404" fill="#52514e" text-anchor="middle">Practice session</text>
+<path d="M48 201.5L109 172.4L171 152.6L232 145.7L293 142.7L355 140L416 138.2L477 137.5L539 136.8L600 135.9" fill="none" stroke="#f47230" stroke-width="2"/><circle cx="48" cy="201.5" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/><circle cx="109" cy="172.4" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/><circle cx="171" cy="152.6" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/><circle cx="232" cy="145.7" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/><circle cx="293" cy="142.7" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/><circle cx="355" cy="140" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/><circle cx="416" cy="138.2" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/><circle cx="477" cy="137.5" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/><circle cx="539" cy="136.8" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/><circle cx="600" cy="135.9" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/><text x="614" y="139.9" fill="#0b0b0b">Website, easy cards: 16.2</text>
+<path d="M48 206L109 206L171 206L232 206L293 206L355 206L416 206L477 206L539 206L600 206" fill="none" stroke="#898781" stroke-width="2" stroke-dasharray="6 5"/><text x="614" y="210" fill="#0b0b0b">Even draw, hard cards: 11.2</text>
+<path d="M48 205.5L109 255.6L171 291.2L232 303.3L293 310L355 314L416 316.5L477 318.6L539 319.5L600 320.3" fill="none" stroke="#257de0" stroke-width="2"/><circle cx="48" cy="205.5" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/><circle cx="109" cy="255.6" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/><circle cx="171" cy="291.2" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/><circle cx="232" cy="303.3" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/><circle cx="293" cy="310" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/><circle cx="355" cy="314" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/><circle cx="416" cy="316.5" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/><circle cx="477" cy="318.6" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/><circle cx="539" cy="319.5" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/><circle cx="600" cy="320.3" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/><text x="614" y="324.3" fill="#0b0b0b">Website, hard cards: 2.9</text>
+</svg>
